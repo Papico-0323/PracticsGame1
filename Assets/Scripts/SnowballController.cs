@@ -274,6 +274,18 @@ namespace SnowballTimeAttack
             invulnerableTimer = impactInvulnerabilitySeconds;
         }
 
+        public void ResetStartTransform(Vector3 startPosition)
+        {
+            transform.position = startPosition;
+            transform.rotation = Quaternion.identity;
+            lastPosition = startPosition;
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+            }
+        }
+
         public void StopAtGoal()
         {
             isStopped = true;

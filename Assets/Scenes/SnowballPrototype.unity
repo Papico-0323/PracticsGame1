@@ -4318,6 +4318,118 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 747541720}
   m_Mesh: {fileID: 4300000, guid: e7f4084c2e3bbea4ead95485deee2904, type: 2}
+--- !u!1 &777285986
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 777285988}
+  - component: {fileID: 777285987}
+  m_Layer: 0
+  m_Name: CourseGenerator
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &777285987
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 777285986}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6aa798f5702c96845991ba323dabfc60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SnowballTimeAttack.CourseGenerator
+  courseRoot: {fileID: 524848261}
+  snowSlope: {fileID: 1819345130}
+  obstaclesRoot: {fileID: 402600930}
+  goalRoot: {fileID: 878295289}
+  snowball: {fileID: 486425218}
+  cameraFollow: {fileID: 667190826}
+  autopilot: {fileID: 486425224}
+  coneMesh: {fileID: 4300000, guid: e7f4084c2e3bbea4ead95485deee2904, type: 2}
+  treeTrunkMaterial: {fileID: 2100000, guid: 798b94a94fb222743b3817e2f60cd9b6, type: 2}
+  treeFoliageMaterial: {fileID: 2100000, guid: cd99bb48ba2fb5a409bf41d5e03a29a7, type: 2}
+  rockMaterial: {fileID: 2100000, guid: 984863b99a117764594504f68aede469, type: 2}
+  useFixedSeed: 0
+  fixedSeed: 123456
+  courseWidth: 24
+  slopeThickness: 1
+  wallHeight: 3.5
+  wallThickness: 1.2
+  startDistance: 6
+  startSafeDistance: 18
+  goalSafeDistance: 14
+  segmentLength: 10
+  maxCorridorShiftPerSegment: 4.5
+  minObstacleSpacing: 1.4
+  treeProbability: 0.55
+  wallObstacleMargin: 2
+  maxPlacementAttemptsPerObstacle: 24
+  easyPreset:
+    difficulty: 0
+    displayName: EASY
+    slopeAngleDeg: 11
+    slopeLength: 150
+    goalDistance: 132
+    minObstaclesPerSegment: 1
+    maxObstaclesPerSegment: 2
+    corridorWidth: 6.5
+    parTimeSeconds: 22
+    rankSThreshold: 3950
+    rankAThreshold: 3300
+    rankBThreshold: 2500
+    cameraExtraOffset: {x: 0, y: -0.3, z: 0.4}
+  normalPreset:
+    difficulty: 1
+    displayName: NORMAL
+    slopeAngleDeg: 14
+    slopeLength: 190
+    goalDistance: 172
+    minObstaclesPerSegment: 2
+    maxObstaclesPerSegment: 3
+    corridorWidth: 5.6
+    parTimeSeconds: 25
+    rankSThreshold: 4100
+    rankAThreshold: 3400
+    rankBThreshold: 2600
+    cameraExtraOffset: {x: 0, y: 0, z: 0}
+  hardPreset:
+    difficulty: 2
+    displayName: HARD
+    slopeAngleDeg: 17
+    slopeLength: 240
+    goalDistance: 222
+    minObstaclesPerSegment: 3
+    maxObstaclesPerSegment: 4
+    corridorWidth: 5
+    parTimeSeconds: 30
+    rankSThreshold: 4250
+    rankAThreshold: 3550
+    rankBThreshold: 2800
+    cameraExtraOffset: {x: 0, y: 0.6, z: -0.6}
+--- !u!4 &777285988
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 777285986}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &780187150
 GameObject:
   m_ObjectHideFlags: 0
@@ -6302,12 +6414,13 @@ RectTransform:
   - {fileID: 780187151}
   - {fileID: 249008889}
   - {fileID: 710363837}
+  - {fileID: 1904659070}
   m_Father: {fileID: 1685245563}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 24, y: -24}
-  m_SizeDelta: {x: 430, y: 200}
+  m_SizeDelta: {x: 460, y: 242}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1173306174
 MonoBehaviour:
@@ -6774,7 +6887,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 30
+    m_FontSize: 28
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -6849,7 +6962,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 780, y: 360}
+  m_SizeDelta: {x: 900, y: 380}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1340678481
 MonoBehaviour:
@@ -7609,7 +7722,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
   m_AnchoredPosition: {x: 0, y: 20}
-  m_SizeDelta: {x: 980, y: 46}
+  m_SizeDelta: {x: 1260, y: 46}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &1517948610
 MonoBehaviour:
@@ -8032,7 +8145,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 22
+    m_FontSize: 20
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -8043,8 +8156,8 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: 'A/D or Left/Right: Steer  |  W: Boost  |  S: Brake  |  M: Moco Pilot 
-    |  R: Restart'
+  m_Text: 'A/D or Left/Right: Steer  |  W: Boost  |  S: Brake  |  1/2/3: Easy/Normal/Hard 
+    |  M: Moco Pilot  |  R: Restart'
 --- !u!222 &1629060461
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -9708,11 +9821,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2729a75417eea3e4b8aa12c0e29b8f64, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SnowballTimeAttack.GameManager
+  courseGenerator: {fileID: 777285987}
   snowball: {fileID: 486425218}
   timerText: {fileID: 1874323856}
   diameterText: {fileID: 780187153}
   zoneText: {fileID: 249008891}
   scoreText: {fileID: 710363839}
+  courseInfoText: {fileID: 1904659071}
   resultPanel: {fileID: 1340678479}
   resultText: {fileID: 1339147504}
   diameterScoreMultiplier: 1000
@@ -10049,6 +10164,85 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SnowballTimeAttack.Obstacle
   shrinkMultiplier: 1
+--- !u!1 &1904659069
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1904659070}
+  - component: {fileID: 1904659072}
+  - component: {fileID: 1904659071}
+  m_Layer: 0
+  m_Name: CourseInfoText
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1904659070
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1904659069}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1173306173}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: -194}
+  m_SizeDelta: {x: -36, y: 34}
+  m_Pivot: {x: 0.5, y: 1}
+--- !u!114 &1904659071
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1904659069}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.88, g: 0.94, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FontData:
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_FontSize: 22
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 10
+    m_MaxSize: 40
+    m_Alignment: 3
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 1
+    m_VerticalOverflow: 1
+    m_LineSpacing: 1
+  m_Text: 'DIFF: NORMAL  |  SEED: 123456'
+--- !u!222 &1904659072
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1904659069}
+  m_CullTransparentMesh: 1
 --- !u!1 &1914456756
 GameObject:
   m_ObjectHideFlags: 0
@@ -11079,3 +11273,4 @@ SceneRoots:
   - {fileID: 878295289}
   - {fileID: 1685245563}
   - {fileID: 1860390318}
+  - {fileID: 777285988}

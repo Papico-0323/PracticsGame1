@@ -16,9 +16,35 @@ namespace SnowballTimeAttack
         [SerializeField] private float lookHeightOffset = 0.4f;
         [SerializeField] private float rotationSmoothSpeed = 9f;
 
+        private Vector3 difficultyExtraOffset;
+
         public void SetTarget(SnowballController snowball)
         {
             target = snowball;
+        }
+
+        public void ApplyDifficultyOffset(Vector3 extraOffset)
+        {
+            difficultyExtraOffset = extraOffset;
+        }
+
+        public void SnapToTarget()
+        {
+            if (target == null)
+            {
+                return;
+            }
+
+            float growthDelta = Mathf.Max(0f, target.CurrentDiameter - target.InitialDiameter);
+            Vector3 dynamicOffset = baseOffset + difficultyExtraOffset + new Vector3(
+                0f,
+                growthDelta * extraHeightPerDiameter,
+                -growthDelta * extraBackDistancePerDiameter
+            );
+
+            transform.position = target.transform.position + dynamicOffset;
+            Vector3 lookTarget = target.transform.position + new Vector3(0f, lookHeightOffset, lookAheadDistance);
+            transform.rotation = Quaternion.LookRotation(lookTarget - transform.position, Vector3.up);
         }
 
         private void LateUpdate()
@@ -29,7 +55,7 @@ namespace SnowballTimeAttack
             }
 
             float growthDelta = Mathf.Max(0f, target.CurrentDiameter - target.InitialDiameter);
-            Vector3 dynamicOffset = baseOffset + new Vector3(
+            Vector3 dynamicOffset = baseOffset + difficultyExtraOffset + new Vector3(
                 0f,
                 growthDelta * extraHeightPerDiameter,
                 -growthDelta * extraBackDistancePerDiameter
