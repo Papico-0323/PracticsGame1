@@ -46,14 +46,36 @@ namespace SnowballTimeAttack
 
         private float lateralInput;
         private float throttleInput;
+        private bool useExternalInput;
+        private float externalLateralInput;
+        private float externalThrottleInput;
 
         public float CurrentDiameter => currentDiameter;
         public float InitialDiameter => initialDiameter;
         public float MaxDiameter => maxDiameter;
         public float CurrentSpeed => rb != null ? rb.linearVelocity.magnitude : 0f;
+        public float CurrentLateralSpeed => rb != null ? rb.linearVelocity.x : 0f;
+        public float CurrentForwardSpeed => rb != null ? rb.linearVelocity.z : 0f;
         public string CurrentZoneName => currentZoneName;
         public float CurrentZoneMultiplier => currentSnowMultiplier;
         public bool IsStopped => isStopped;
+        public bool UseExternalInput => useExternalInput;
+
+        public void SetExternalInputEnabled(bool enabled)
+        {
+            useExternalInput = enabled;
+            if (!enabled)
+            {
+                externalLateralInput = 0f;
+                externalThrottleInput = 0f;
+            }
+        }
+
+        public void SetExternalInput(float lateral, float throttle)
+        {
+            externalLateralInput = Mathf.Clamp(lateral, -1f, 1f);
+            externalThrottleInput = Mathf.Clamp(throttle, -1f, 1f);
+        }
 
         private void Awake()
         {
@@ -77,7 +99,15 @@ namespace SnowballTimeAttack
                 return;
             }
 
-            ReadInput();
+            if (useExternalInput)
+            {
+                lateralInput = externalLateralInput;
+                throttleInput = externalThrottleInput;
+            }
+            else
+            {
+                ReadInput();
+            }
         }
 
         private void FixedUpdate()
