@@ -38,6 +38,7 @@ namespace SnowballTimeAttack
         private float currentDiameter;
         private bool isOnSnow;
         private float currentSnowMultiplier = 1f;
+        private string currentZoneName = "DEEP SNOW";
         private Vector3 groundNormal = Vector3.up;
         private Vector3 lastPosition;
         private float invulnerableTimer;
@@ -50,6 +51,8 @@ namespace SnowballTimeAttack
         public float InitialDiameter => initialDiameter;
         public float MaxDiameter => maxDiameter;
         public float CurrentSpeed => rb != null ? rb.linearVelocity.magnitude : 0f;
+        public string CurrentZoneName => currentZoneName;
+        public float CurrentZoneMultiplier => currentSnowMultiplier;
         public bool IsStopped => isStopped;
 
         private void Awake()
@@ -191,16 +194,21 @@ namespace SnowballTimeAttack
             rb.mass = Mathf.Max(0.2f, baseMass * Mathf.Pow(ratio, massScaleExponent));
         }
 
+        private void UpdateSnowContact(SnowSurface snowSurface, Collision collision)
+        {
+            isOnSnow = true;
+            snowSurface.EvaluateZone(transform.position, out currentZoneName, out currentSnowMultiplier);
+            if (collision.contactCount > 0)
+            {
+                groundNormal = collision.GetContact(0).normal;
+            }
+        }
+
         private void OnCollisionStay(Collision collision)
         {
             if (collision.collider.TryGetComponent(out SnowSurface snowSurface))
             {
-                isOnSnow = true;
-                currentSnowMultiplier = snowSurface.GrowthMultiplier;
-                if (collision.contactCount > 0)
-                {
-                    groundNormal = collision.GetContact(0).normal;
-                }
+                UpdateSnowContact(snowSurface, collision);
             }
         }
 
@@ -213,12 +221,7 @@ namespace SnowballTimeAttack
 
             if (collision.collider.TryGetComponent(out SnowSurface snowSurface))
             {
-                isOnSnow = true;
-                currentSnowMultiplier = snowSurface.GrowthMultiplier;
-                if (collision.contactCount > 0)
-                {
-                    groundNormal = collision.GetContact(0).normal;
-                }
+                UpdateSnowContact(snowSurface, collision);
             }
 
             Obstacle obstacle = collision.collider.GetComponentInParent<Obstacle>();
