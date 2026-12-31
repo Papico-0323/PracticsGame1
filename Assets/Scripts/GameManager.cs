@@ -26,6 +26,7 @@ namespace SnowballTimeAttack
         [SerializeField] private Text zoneText;
         [SerializeField] private Text scoreText;
         [SerializeField] private Text courseInfoText;
+        [SerializeField] private Text shieldText;
         [SerializeField] private GameObject resultPanel;
         [SerializeField] private Text resultText;
 
@@ -57,6 +58,7 @@ namespace SnowballTimeAttack
             Text zoneLabel,
             Text scoreLabel,
             Text courseInfoLabel,
+            Text shieldLabel,
             GameObject goalPanel,
             Text goalResultLabel)
         {
@@ -67,6 +69,7 @@ namespace SnowballTimeAttack
             zoneText = zoneLabel;
             scoreText = scoreLabel;
             courseInfoText = courseInfoLabel;
+            shieldText = shieldLabel;
             resultPanel = goalPanel;
             resultText = goalResultLabel;
         }
@@ -343,6 +346,20 @@ namespace SnowballTimeAttack
             {
                 int projectedScore = CalculateScore(snowball.CurrentDiameter, elapsedTime);
                 scoreText.text = $"SCORE: {projectedScore}";
+            }
+
+            if (shieldText != null)
+            {
+                if (snowball.HasShield)
+                {
+                    shieldText.text = "SHIELD: READY";
+                    shieldText.color = new Color(0.30f, 0.95f, 1.0f);
+                }
+                else
+                {
+                    shieldText.text = "SHIELD: NONE";
+                    shieldText.color = new Color(0.65f, 0.72f, 0.80f);
+                }
             }
         }
 

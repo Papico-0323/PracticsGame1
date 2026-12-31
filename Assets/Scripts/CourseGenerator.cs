@@ -46,6 +46,7 @@ namespace SnowballTimeAttack
         [SerializeField] private Transform courseRoot;
         [SerializeField] private Transform snowSlope;
         [SerializeField] private Transform obstaclesRoot;
+        [SerializeField] private Transform itemsRoot;
         [SerializeField] private Transform goalRoot;
         [SerializeField] private SnowballController snowball;
         [SerializeField] private SnowballCameraFollow cameraFollow;
@@ -56,6 +57,9 @@ namespace SnowballTimeAttack
         [SerializeField] private Material treeTrunkMaterial;
         [SerializeField] private Material treeFoliageMaterial;
         [SerializeField] private Material rockMaterial;
+        [SerializeField] private Material snowPileMaterial;
+        [SerializeField] private Material shieldMaterial;
+        [SerializeField] private Material boostPadMaterial;
 
         [Header("Seed Settings")]
         [SerializeField] private bool useFixedSeed;
@@ -77,6 +81,18 @@ namespace SnowballTimeAttack
         [SerializeField] private float treeProbability = 0.55f;
         [SerializeField] private float wallObstacleMargin = 2.0f;
         [SerializeField] private int maxPlacementAttemptsPerObstacle = 24;
+
+        [Header("Item Generation")]
+        [SerializeField] private int snowPileCount = 6;
+        [SerializeField] private int shieldCount = 3;
+        [SerializeField] private int boostPadCount = 4;
+        [SerializeField] private float snowPileGrowthAmount = 0.25f;
+        [SerializeField] private float boostSpeedImpulse = 9.0f;
+        [SerializeField] private float boostMaxSpeedBonus = 6.0f;
+        [SerializeField] private float boostDuration = 1.2f;
+        [SerializeField] private float minItemObstacleClearance = 1.6f;
+        [SerializeField] private float minItemSpacing = 6.0f;
+        [SerializeField] private int maxPlacementAttemptsPerItem = 32;
 
         [Header("Difficulty Presets")]
         [SerializeField] private DifficultyPreset easyPreset = new DifficultyPreset
@@ -135,11 +151,13 @@ namespace SnowballTimeAttack
         public int LastUsedSeed { get; private set; }
         public DifficultyPreset ActivePreset { get; private set; }
         public int GeneratedObstacleCount { get; private set; }
+        public int GeneratedItemCount { get; private set; }
 
         public void ConfigureReferences(
             Transform course,
             Transform slope,
             Transform obstacles,
+            Transform items,
             Transform goal,
             SnowballController snowballController,
             SnowballCameraFollow camFollow,
@@ -147,11 +165,15 @@ namespace SnowballTimeAttack
             Mesh cone,
             Material trunkMat,
             Material foliageMat,
-            Material rockMat)
+            Material rockMat,
+            Material snowPileMat,
+            Material shieldMat,
+            Material boostPadMat)
         {
             courseRoot = course;
             snowSlope = slope;
             obstaclesRoot = obstacles;
+            itemsRoot = items;
             goalRoot = goal;
             snowball = snowballController;
             cameraFollow = camFollow;
@@ -160,6 +182,9 @@ namespace SnowballTimeAttack
             treeTrunkMaterial = trunkMat;
             treeFoliageMaterial = foliageMat;
             rockMaterial = rockMat;
+            snowPileMaterial = snowPileMat;
+            shieldMaterial = shieldMat;
+            boostPadMaterial = boostPadMat;
         }
 
         public DifficultyPreset GetPreset(CourseDifficulty difficulty)
@@ -184,7 +209,8 @@ namespace SnowballTimeAttack
             LastUsedSeed = seed;
 
             ApplyCourseGeometry(preset);
-            GenerateObstacles(preset, seed);
+            List<PlacedObstacle> placedObstacles = GenerateObstacles(preset, seed);
+            GenerateItems(preset, seed, placedObstacles);
 
             if (autopilot != null)
             {
@@ -211,6 +237,12 @@ namespace SnowballTimeAttack
             {
                 GameObject go = GameObject.Find("Obstacles");
                 if (go != null) obstaclesRoot = go.transform;
+            }
+
+            if (itemsRoot == null)
+            {
+                GameObject go = GameObject.Find("Items");
+                if (go != null) itemsRoot = go.transform;
             }
 
             if (goalRoot == null)
@@ -329,7 +361,7 @@ namespace SnowballTimeAttack
             strip.localScale = scale;
         }
 
-        private void GenerateObstacles(DifficultyPreset preset, int seed)
+        private List<PlacedObstacle> GenerateObstacles(DifficultyPreset preset, int seed)
         {
             if (obstaclesRoot == null)
             {
@@ -431,6 +463,187 @@ namespace SnowballTimeAttack
 
             GeneratedObstacleCount = placed.Count;
             Physics.SyncTransforms();
+            return placed;
+        }
+
+        private void GenerateItems(DifficultyPreset preset, int seed, List<PlacedObstacle> placedObstacles)
+        {
+            if (itemsRoot == null)
+            {
+                GameObject go = new GameObject("Items");
+                itemsRoot = go.transform;
+            }
+
+            for (int i = itemsRoot.childCount - 1; i >= 0; i--)
+            {
+                GameObject child = itemsRoot.GetChild(i).gameObject;
+                child.SetActive(false);
+                if (Application.isPlaying)
+                {
+                    Destroy(child);
+                }
+                else
+                {
+                    DestroyImmediate(child);
+                }
+            }
+
+            // Use a deterministic derived seed so item counts never perturb obstacle placement
+            int itemSeed;
+            unchecked
+            {
+                itemSeed = seed * 31 + 17;
+            }
+            System.Random rng = new System.Random(itemSeed);
+            List<PlacedObstacle> placedItems = new List<PlacedObstacle>();
+
+            float minS = Mathf.Max(startDistance + 10f, startSafeDistance);
+            float maxS = Mathf.Max(minS + 10f, preset.goalDistance - goalSafeDistance);
+            float maxLateral = courseWidth * 0.5f - wallObstacleMargin - 1.0f;
+
+            int totalPlaced = 0;
+            totalPlaced += SpawnItemBatch(CourseItemType.SnowPile, Mathf.Max(0, snowPileCount), preset, rng, minS, maxS, maxLateral, placedObstacles, placedItems);
+            totalPlaced += SpawnItemBatch(CourseItemType.Shield, Mathf.Max(0, shieldCount), preset, rng, minS, maxS, maxLateral, placedObstacles, placedItems);
+            totalPlaced += SpawnItemBatch(CourseItemType.BoostPad, Mathf.Max(0, boostPadCount), preset, rng, minS, maxS, maxLateral, placedObstacles, placedItems);
+
+            GeneratedItemCount = totalPlaced;
+            Physics.SyncTransforms();
+        }
+
+        private int SpawnItemBatch(
+            CourseItemType itemType,
+            int count,
+            DifficultyPreset preset,
+            System.Random rng,
+            float minS,
+            float maxS,
+            float maxLateral,
+            List<PlacedObstacle> placedObstacles,
+            List<PlacedObstacle> placedItems)
+        {
+            if (count <= 0)
+            {
+                return 0;
+            }
+
+            float itemRadius = itemType == CourseItemType.BoostPad ? 1.8f : 1.0f;
+            float span = maxS - minS;
+            float bandSize = span / count;
+            int spawned = 0;
+
+            for (int i = 0; i < count; i++)
+            {
+                float bandStart = minS + i * bandSize;
+                float bandEnd = Mathf.Min(maxS, bandStart + bandSize);
+
+                for (int attempt = 0; attempt < maxPlacementAttemptsPerItem; attempt++)
+                {
+                    float candidateS = NextRange(rng, bandStart + 0.5f, Mathf.Max(bandStart + 0.6f, bandEnd - 0.5f));
+                    float candidateX = NextRange(rng, -maxLateral, maxLateral);
+
+                    if (OverlapsList(placedObstacles, candidateS, candidateX, itemRadius, minItemObstacleClearance))
+                    {
+                        continue;
+                    }
+
+                    if (OverlapsList(placedItems, candidateS, candidateX, itemRadius, minItemSpacing))
+                    {
+                        continue;
+                    }
+
+                    Vector3 groundPos = SlopeSurfacePoint(candidateS, candidateX, preset.slopeAngleDeg);
+                    CreateItemObject($"{itemType}_{i + 1:00}", itemType, groundPos, preset.slopeAngleDeg);
+                    placedItems.Add(new PlacedObstacle { S = candidateS, X = candidateX, Radius = itemRadius });
+                    spawned++;
+                    break;
+                }
+            }
+
+            return spawned;
+        }
+
+        private static bool OverlapsList(List<PlacedObstacle> list, float s, float x, float radius, float spacing)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                float ds = s - list[i].S;
+                float dx = x - list[i].X;
+                float minDist = radius + list[i].Radius + spacing;
+                if (ds * ds + dx * dx < minDist * minDist)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private void CreateItemObject(string objName, CourseItemType itemType, Vector3 groundPos, float slopeAngleDeg)
+        {
+            float rad = slopeAngleDeg * Mathf.Deg2Rad;
+            Vector3 slopeNormal = new Vector3(0f, Mathf.Cos(rad), Mathf.Sin(rad));
+            Quaternion slopeRot = Quaternion.Euler(slopeAngleDeg, 0f, 0f);
+
+            GameObject go;
+            switch (itemType)
+            {
+                case CourseItemType.SnowPile:
+                    go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    go.name = objName;
+                    go.transform.SetParent(itemsRoot, false);
+                    go.transform.position = groundPos + slopeNormal * 0.25f;
+                    go.transform.rotation = slopeRot;
+                    go.transform.localScale = new Vector3(1.8f, 0.7f, 1.8f);
+                    if (snowPileMaterial != null)
+                    {
+                        go.GetComponent<Renderer>().sharedMaterial = snowPileMaterial;
+                    }
+                    break;
+
+                case CourseItemType.Shield:
+                    go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    go.name = objName;
+                    go.transform.SetParent(itemsRoot, false);
+                    go.transform.position = groundPos + slopeNormal * 1.0f;
+                    go.transform.localScale = new Vector3(1.2f, 1.2f, 1.2f);
+                    if (shieldMaterial != null)
+                    {
+                        go.GetComponent<Renderer>().sharedMaterial = shieldMaterial;
+                    }
+                    break;
+
+                default: // BoostPad
+                    go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    go.name = objName;
+                    go.transform.SetParent(itemsRoot, false);
+                    go.transform.position = groundPos + slopeNormal * 0.08f;
+                    go.transform.rotation = slopeRot;
+                    go.transform.localScale = new Vector3(3.2f, 0.16f, 4.5f);
+                    if (boostPadMaterial != null)
+                    {
+                        go.GetComponent<Renderer>().sharedMaterial = boostPadMaterial;
+                    }
+                    if (go.TryGetComponent(out BoxCollider boostBox))
+                    {
+                        boostBox.center = new Vector3(0f, 1.5f, 0f);
+                        boostBox.size = new Vector3(1f, 4.0f, 1f);
+                    }
+                    break;
+            }
+
+            Collider col = go.GetComponent<Collider>();
+            if (col != null)
+            {
+                col.isTrigger = true;
+            }
+
+            CourseItem item = go.AddComponent<CourseItem>();
+            item.Configure(
+                itemType,
+                snowPileGrowthAmount,
+                boostSpeedImpulse,
+                boostMaxSpeedBonus,
+                boostDuration,
+                itemType == CourseItemType.Shield);
         }
 
         private bool OverlapsExisting(List<PlacedObstacle> placed, float s, float x, float radius)
