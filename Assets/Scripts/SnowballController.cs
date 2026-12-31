@@ -43,6 +43,9 @@ namespace SnowballTimeAttack
         private Vector3 lastPosition;
         private float invulnerableTimer;
         private bool isStopped;
+        private bool hasShield;
+        private float boostTimer;
+        private float activeBoostMaxSpeedBonus;
 
         private float lateralInput;
         private float throttleInput;
@@ -59,6 +62,7 @@ namespace SnowballTimeAttack
         public string CurrentZoneName => currentZoneName;
         public float CurrentZoneMultiplier => currentSnowMultiplier;
         public bool IsStopped => isStopped;
+        public bool HasShield => hasShield;
         public bool UseExternalInput => useExternalInput;
 
         public void SetExternalInputEnabled(bool enabled)
@@ -90,6 +94,15 @@ namespace SnowballTimeAttack
             if (invulnerableTimer > 0f)
             {
                 invulnerableTimer = Mathf.Max(0f, invulnerableTimer - Time.deltaTime);
+            }
+
+            if (boostTimer > 0f)
+            {
+                boostTimer = Mathf.Max(0f, boostTimer - Time.deltaTime);
+                if (boostTimer <= 0f)
+                {
+                    activeBoostMaxSpeedBonus = 0f;
+                }
             }
 
             if (isStopped)
@@ -181,9 +194,10 @@ namespace SnowballTimeAttack
             }
 
             Vector3 clampedVelocity = rb.linearVelocity;
-            if (clampedVelocity.magnitude > maxSpeed)
+            float effectiveMaxSpeed = maxSpeed + (boostTimer > 0f ? activeBoostMaxSpeedBonus : 0f);
+            if (clampedVelocity.magnitude > effectiveMaxSpeed)
             {
-                rb.linearVelocity = clampedVelocity.normalized * maxSpeed;
+                rb.linearVelocity = clampedVelocity.normalized * effectiveMaxSpeed;
             }
         }
 
@@ -266,6 +280,13 @@ namespace SnowballTimeAttack
                 return;
             }
 
+            if (hasShield)
+            {
+                hasShield = false;
+                invulnerableTimer = impactInvulnerabilitySeconds;
+                return;
+            }
+
             float shrink = shrinkOnImpact * obstacle.ShrinkMultiplier;
             currentDiameter = Mathf.Max(minDiameter, currentDiameter - shrink);
             ApplySizeAndMass();
@@ -274,11 +295,66 @@ namespace SnowballTimeAttack
             invulnerableTimer = impactInvulnerabilitySeconds;
         }
 
+        public void AddInstantGrowth(float deltaDiameter)
+        {
+            if (isStopped || deltaDiameter <= 0f || currentDiameter >= maxDiameter)
+            {
+                return;
+            }
+
+            float previousDiameter = currentDiameter;
+            currentDiameter = Mathf.Min(maxDiameter, currentDiameter + deltaDiameter);
+            if (currentDiameter > previousDiameter)
+            {
+                float radiusDelta = (currentDiameter - previousDiameter) * 0.5f;
+                transform.position += groundNormal * radiusDelta;
+                ApplySizeAndMass();
+            }
+        }
+
+        public void GrantShield()
+        {
+            if (isStopped)
+            {
+                return;
+            }
+
+            hasShield = true;
+        }
+
+        public void ApplyForwardBoost(float speedImpulse, float maxSpeedBonus, float duration)
+        {
+            if (isStopped || rb == null || speedImpulse <= 0f)
+            {
+                return;
+            }
+
+            Vector3 downhillDir = Vector3.ProjectOnPlane(Vector3.forward, groundNormal).normalized;
+            if (downhillDir.sqrMagnitude < 0.001f)
+            {
+                downhillDir = Vector3.forward;
+            }
+
+            boostTimer = Mathf.Max(boostTimer, duration);
+            activeBoostMaxSpeedBonus = Mathf.Max(activeBoostMaxSpeedBonus, maxSpeedBonus);
+
+            rb.AddForce(downhillDir * speedImpulse, ForceMode.VelocityChange);
+
+            float effectiveMaxSpeed = maxSpeed + activeBoostMaxSpeedBonus;
+            if (rb.linearVelocity.magnitude > effectiveMaxSpeed)
+            {
+                rb.linearVelocity = rb.linearVelocity.normalized * effectiveMaxSpeed;
+            }
+        }
+
         public void ResetStartTransform(Vector3 startPosition)
         {
             transform.position = startPosition;
             transform.rotation = Quaternion.identity;
             lastPosition = startPosition;
+            hasShield = false;
+            boostTimer = 0f;
+            activeBoostMaxSpeedBonus = 0f;
             if (rb != null)
             {
                 rb.linearVelocity = Vector3.zero;
